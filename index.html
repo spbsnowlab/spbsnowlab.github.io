@@ -33,7 +33,7 @@ let d,v,n,k=0
 const names=['Лёгкие хлопья','Плотные хлопья','Мокрый снег','Звёздочки','Пластинки','Крупа']
 names.forEach((name,i)=>{
  const button=document.createElement('button')
- button.innerHTML='<span aria-hidden="true">'+['❄','❆','♢','✳','⬡','⁙'][i]+'</span>'+name
+ button.innerHTML='<span aria-hidden="true">'+['❄','❆','♢','<svg width="1em" height="1em" viewBox="0 0 24 24" style="display:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2V22 M2 12H22 M5 5L19 19 M5 19L19 5"/></svg>','⬡','⁙'][i]+'</span>'+name
  button.onclick=()=>{k=i;update()}
  types.append(button)
 })
