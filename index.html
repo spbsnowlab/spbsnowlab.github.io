@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPB Snow Laboratory</title>
-<meta name="description" content="SPB Snow Laboratory — интерактивный опыт в Санкт-Петербурге. Сравните шесть видов снега и узнайте, как меняются видимость и высота сугроба."><style>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Снежная лаборатория</title>
+<meta name="description" content="Снежная лаборатория — интерактивный опыт в Санкт-Петербурге. Сравните шесть видов снега и узнайте, как меняются видимость и высота сугроба."><style>
 *{box-sizing:border-box}body{margin:auto;background:#081e30;color:#eefaff;font:16px Arial;max-width:1100px;padding:4vw}header,label,footer{display:flex;justify-content:space-between;align-items:center}header{color:#8ad9ee;letter-spacing:2px;font-size:12px}h1{font:normal clamp(34px,6vw,74px) Georgia;margin:25px 0}main{display:grid;grid-template-columns: 1.5fr 1fr;gap:26px}canvas{width:100%;border-radius:24px}section{background:#123449;padding:24px;border-radius:24px}input,select{width:100%;accent-color:#88edff;margin:14px 0 24px}select,button{background:#20526a;color:white;padding:11px;border:none;border-radius:10px;font-size:16px}b,strong{color:#96efff}strong{font:32px Georgia;display:block}footer{border-top:1px solid #426276;padding:20px 0;gap:15px}p,summary{line-height:1.55;color:#c3dfec}summary{cursor:pointer}@media(max-width:700px){main{display:block}canvas{margin-bottom:12px}section{padding:16px}header{font-size:10px}}
 #intro{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 85%,#29708d,transparent 65%),#061d32;overflow:hidden;transition:opacity .72s,transform .85s}
 #intro:before{content:'';position:absolute;inset:-70%;background:conic-gradient(transparent,#70ffdf36,transparent 24%,#72a5ff44,transparent 58%,#8cfff529,transparent);animation:glow 14s linear infinite}
@@ -12,9 +12,9 @@ button{cursor:pointer}button:hover{filter:brightness(1.22)}
 #types span{color:#9fefff;font-size:24px}
 #types [aria-pressed=true]{border-color:#93efff;background:#245d74}
 @media(prefers-reduced-motion:reduce){#intro:before{animation:none}#intro{transition:none}}
-</style><div id="intro"><div><div style="font:100px Georgia;color:#adf2ff">❄</div><h1>SPB Snow Laboratory</h1><button onclick="intro.classList.add('leave');setTimeout(()=>intro.remove(),850);size.focus({preventScroll:true})">Начать →</button></div></div>
+</style><div id="intro"><div><div style="font:100px Georgia;color:#adf2ff">❄</div><h1>Снежная лаборатория</h1><button onclick="intro.classList.add('leave');setTimeout(()=>intro.remove(),850);size.focus({preventScroll:true})">Начать →</button></div><small style="position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));right:20px;color:#dcf6ff;font:14px Arial">Выполнил Содикжонов Самир</small></div>
 <header>❄ САНКТ-ПЕТЕРБУРГ <button onclick="resetLab()">Сбросить</button></header>
-<h2 style="font:normal clamp(30px,5vw,56px) Georgia">SPB Snow Laboratory</h2>
+<h2 style="font:normal clamp(30px,5vw,56px) Georgia">Снежная лаборатория</h2>
 <main><div><canvas id="sky" width="660" height="480"></canvas>
 <p id="note"></p></div><section>
 <label for="size">Размер снежинки <b id="mm"></b></label><input id="size" type="range" min="0.5" max="20" step=".5">
@@ -24,7 +24,11 @@ button{cursor:pointer}button:hover{filter:brightness(1.22)}
 <small>Учебная модель · без данных прогноза</small></section></main>
 <details><summary>Как устроен расчёт и почему снег голубой?</summary><p>Один миллиметр осадков даёт литр воды на квадратный метр. Плотности слоя приняты равными 60, 120, 250, 80, 100 и 180 кг/м³. Высота в сантиметрах равна 100 × осадки за час / плотность. Таяние и оседание исключены.</p><p>Видимость условная. Считаем хлопья дисками с массой, пропорциональной диаметру в квадрате. Тогда при заданном потоке воды суммарная площадь в воздухе зависит от скорости падения. Для иллюстрации расстояние в метрах равно 300 × скорость / интенсивность. Скорость в м/с задана как (0,45 + 0,22√размера в мм) × коэффициент структуры (1; 1,4; 2; 1,1; 1,25; 1,8). Коэффициенты подобраны для демонстрации. Туман и метель не учтены. Кристалл на рисунке увеличен.</p><p>Снег рассеивает свет и выглядит белым. В глубине сугроба красный свет поглощается сильнее, поэтому виден голубой оттенок. Сажа затемняет поверхность и ускоряет таяние на солнце.</p></details>
 <script>
-const ctx=sky.getContext('2d'),stars=Array.from({length:850},()=>[Math.random()*660,Math.random()*480,Math.random()+.4])
+const layer=document.createElement('canvas')
+layer.width=660
+layer.height=480
+const displayCtx=sky.getContext('2d')
+const ctx=layer.getContext('2d'),stars=Array.from({length:850},()=>[Math.random()*660,Math.random()*480,Math.random()+.4])
 let d,v,n,k=0
 const names=['Лёгкие хлопья','Плотные хлопья','Мокрый снег','Звёздочки','Пластинки','Крупа']
 names.forEach((name,i)=>{
@@ -43,11 +47,12 @@ function update(){
  water.textContent=r+' мм/ч'
  vis.textContent=r?Math.round(300*v/r)+' м':'Без снега'
  depth.textContent=(100*r/[60,120,250,80,100,180][k]).toFixed(1)+' см'
+ drawBackground()
  note.textContent=!r?'Осадки выключены. Увеличьте интенсивность.':(d>8?'Крупный снежный хлопок состоит из нескольких кристаллов. ':'')+['Между ветвями остаётся много воздуха. Слой получается объёмным.','При том же количестве воды плотный снег занимает меньше места.','Вблизи 0 °C влажные хлопья легко слипаются. На тёплой земле снег может растаять.','У звёздочек шесть лучей с тонкими ответвлениями.','Пластинки похожи на плоские шестиугольники.','Капли замерзают на кристаллах, образуя снежные крупинки.'][k]
 }
 function resetLab(){size.value=4;rate.value=2;k=0;update()}
-document.oninput=update;resetLab()
-function draw(t){
+document.oninput=update
+function drawBackground(){
  let g=ctx.createLinearGradient(0,0,0,480)
  g.addColorStop(0,'#123854');g.addColorStop(1,'#82c4d5');ctx.fillStyle=g;ctx.fillRect(0,0,660,480)
  // Дальний берег, Петропавловский собор и пролёты моста
@@ -84,14 +89,22 @@ function draw(t){
  ctx.moveTo(a*f,0);ctx.lineTo(a*f+l*.68,l*sign)}
  ctx.stroke()}
  ctx.restore()
- ctx.fillStyle='white'
- for(let i=0;i<n;i++){let [x,y,z]=stars[i];ctx.beginPath();let h=(y+t*v*z*.06)%480,w=z*(1+d*.32)
+}
+let previousFrame=-100
+function draw(t){
+ requestAnimationFrame(draw)
+ if(document.hidden || t-previousFrame<32)return
+ previousFrame=t
+ displayCtx.drawImage(layer,0,0)
+ displayCtx.fillStyle='white'
+ for(let i=0;i<n;i++){let [x,y,z]=stars[i];displayCtx.beginPath();let h=(y+t*v*z*.06)%480,w=z*(1+d*.32)
  if(k===0||k===3){
- ctx.strokeStyle='white';ctx.lineWidth=1
- for(let j=0;j<3;j++){let u=Math.cos(j*Math.PI/3)*w,b=Math.sin(j*Math.PI/3)*w;ctx.moveTo(x-u,h-b);ctx.lineTo(x+u,h+b)}
- ctx.stroke()
- }else{ctx.ellipse(x,h,w,k===4?w*.35:w,0,0,7);ctx.fill()}}
- ctx.fillStyle='#e7faff';ctx.font='20px Arial';ctx.fillText('Невская панорама  ·  модель',24,455)
- requestAnimationFrame(draw)}
+ displayCtx.strokeStyle='white';displayCtx.lineWidth=1
+ for(let j=0;j<3;j++){let u=Math.cos(j*Math.PI/3)*w,b=Math.sin(j*Math.PI/3)*w;displayCtx.moveTo(x-u,h-b);displayCtx.lineTo(x+u,h+b)}
+ displayCtx.stroke()
+ }else{displayCtx.ellipse(x,h,w,k===4?w*.35:w,0,0,7);displayCtx.fill()}}
+ displayCtx.fillStyle='#e7faff';displayCtx.font='20px Arial';displayCtx.fillText('Невская панорама  ·  модель',24,455)
+}
+resetLab()
 requestAnimationFrame(draw)
 </script></html>
